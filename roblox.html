@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Roblox Lite</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            overflow: hidden;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            touch-action: manipulation;
+        }
+        
+        #gameContainer {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+        
+        canvas {
+            display: block;
+            background: #87CEEB;
+        }
+        
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .screen.hidden {
+            display: none;
+        }
+        
+        .title {
+            color: white;
+            font-size: 48px;
+            margin-bottom: 50px;
+            text-shadow: 3px 3px 0 #000;
+            text-align: center;
+        }
+        
+        .button {
+            width: 300px;
+            height: 70px;
+            margin: 15px;
+            background: #00a2ff;
+            border: none;
+            border-radius: 15px;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            transition: transform 0.2s;
+            border: 4px solid white;
+        }
+        
+        .button:hover, .button:active {
+            transform: scale(1.05);
+            background: #0088cc;
+        }
+        
+        .input-group {
+            margin: 15px;
+            width: 300px;
+        }
+        
+        .input-label {
+            color: white;
+            font-size: 18px;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 0 #000;
+        }
+        
+        .input-field {
+            width: 100%;
+            height: 50px;
+            padding: 0 15px;
+            font-size: 20px;
+            border: 3px solid white;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.9);
+        }
+        
+        .message {
+            color: #ffcc00;
+            font-size: 20px;
+            margin: 10px;
+            text-align: center;
+            text-shadow: 2px 2px 0 #000;
+            min-height: 30px;
+        }
+        
+        .lobby-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+        
+        .avatar-section {
+            flex: 3;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        
+        .avatar-canvas-container {
+            width: 300px;
+            height: 400px;
+            position: relative;
+        }
+        
+        .avatar-ui {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            width: 300px;
+            background: rgba(0,0,0,0.7);
+            border-radius: 15px;
+            padding: 15px;
+            border: 3px solid white;
+        }
+        
+        .tab-button {
+            width: 100%;
+            height: 60px;
+            margin: 5px 0;
+            background: #444;
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .tab-button.active {
+            background: #00a2ff;
+        }
+        
+        .color-palette {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .color-palette.active {
+            display: grid;
+        }
+        
+        .color-option {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 3px solid white;
+        }
+        
+        .body-part-selector {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .body-part-selector.active {
+            display: flex;
+        }
+        
+        .body-part-btn {
+            padding: 8px 15px;
+            background: #666;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        
+        .body-part-btn.active {
+            background: #00a2ff;
+        }
+        
+        .games-section {
+            flex: 2;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            padding: 20px;
+        }
+        
+        .game-button {
+            background: rgba(255,255,255,0.9);
+            border-radius: 15px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: 4px solid white;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+        
+        .game-button:hover, .game-button:active {
+            transform: scale(1.05);
+        }
+        
+        .game-icon {
+            width: 80px;
+            height: 80px;
+            background: #00a2ff;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 40px;
+            border-radius: 10px;
+        }
+        
+        .game-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            text-align: center;
+        }
+        
+        .chat-window {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 250px;
+            background: rgba(0,0,0,0.7);
+            border-radius: 10px;
+            padding: 10px;
+            color: white;
+            border: 2px solid white;
+            backdrop-filter: blur(5px);
+            max-height: 150px;
+            overflow: hidden;
+        }
+        
+        .chat-message {
+            font-size: 14px;
+            margin: 5px 0;
+            word-break: break-word;
+        }
+        
+        .chat-input-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(0,0,0,0.9);
+            padding: 10px;
+            display: none;
+        }
+        
+        .chat-input-container.active {
+            display: block;
+        }
+        
+        .chat-input {
+            width: 100%;
+            height: 50px;
+            padding: 10px;
+            font-size: 18px;
+            border: 2px solid white;
+            border-radius: 8px;
+            background: white;
+        }
+        
+        .exit-button {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background: #ff4444;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: 3px solid white;
+            font-size: 30px;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            z-index: 100;
+        }
+        
+        .modal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.9);
+            padding: 30px;
+            border-radius: 15px;
+            border: 3px solid white;
+            color: white;
+            text-align: center;
+            z-index: 1000;
+            min-width: 300px;
+            display: none;
+        }
+        
+        .modal.active {
+            display: block;
+        }
+        
+        .modal h2 {
+            color: #ff4444;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <!-- Стартовый экран -->
+        <div id="startScreen" class="screen">
+            <h1 class="title">ROBLOX LITE</h1>
+            <button class="button" onclick="showScreen('loginScreen')">ВОЙТИ</button>
+            <button class="button" onclick="showScreen('registerScreen')">РЕГИСТРАЦИЯ</button>
+        </div>
+        
+        <!-- Экран логина -->
+        <div id="loginScreen" class="screen hidden">
+            <h1 class="title">ВХОД</h1>
+            <div class="input-group">
+                <div class="input-label">Имя пользователя:</div>
+                <input type="text" id="loginUsername" class="input-field" placeholder="Введите имя">
+            </div>
+            <div class="input-group">
+                <div class="input-label">Пароль:</div>
+                <input type="password" id="loginPassword" class="input-field" placeholder="Введите пароль">
+            </div>
+            <div id="loginMessage" class="message"></div>
+            <button class="button" onclick="login()">ВОЙТИ</button>
+            <button class="button" onclick="showScreen('startScreen')">НАЗАД</button>
+        </div>
+        
+        <!-- Экран регистрации -->
+        <div id="registerScreen" class="screen hidden">
+            <h1 class="title">РЕГИСТРАЦИЯ</h1>
+            <div class="input-group">
+                <div class="input-label">Имя пользователя:</div>
+                <input type="text" id="regUsername" class="input-field" placeholder="Введите имя">
+            </div>
+            <div class="input-group">
+                <div class="input-label">Пароль:</div>
+                <input type="password" id="regPassword" class="input-field" placeholder="Введите пароль">
+            </div>
+            <div class="input-group">
+                <div class="input-label">Подтвердите пароль:</div>
+                <input type="password" id="regConfirm" class="input-field" placeholder="Повторите пароль">
+            </div>
+            <div id="registerMessage" class="message"></div>
+            <button class="button" onclick="register()">СОЗДАТЬ АККАУНТ</button>
+            <button class="button" onclick="showScreen('startScreen')">НАЗАД</button>
+        </div>
+        
+        <!-- Лобби -->
+        <div id="lobbyScreen" class="screen hidden">
+            <div class="lobby-container">
+                <div class="avatar-section">
+                    <div class="avatar-canvas-container">
+                        <canvas id="avatarCanvas"></canvas>
+                    </div>
+                    <div class="avatar-ui">
+                        <button class="tab-button active" onclick="openTab('color')">ЦВЕТ</button>
+                        <button class="tab-button" onclick="openTab('shirts')">КОФТЫ</button>
+                        <button class="tab-button" onclick="openTab('pants')">ШТАНЫ</button>
+                        
+                        <div id="colorTab" class="color-palette active">
+                            <div class="color-option" style="background: #FF4444;" onclick="changeColor('#FF4444')"></div>
+                            <div class="color-option" style="background: #44FF44;" onclick="changeColor('#44FF44')"></div>
+                            <div class="color-option" style="background: #4444FF;" onclick="changeColor('#4444FF')"></div>
+                            <div class="color-option" style="background: #FFFF44;" onclick="changeColor('#FFFF44')"></div>
+                            <div class="color-option" style="background: #FF44FF;" onclick="changeColor('#FF44FF')"></div>
+                            <div class="color-option" style="background: #44FFFF;" onclick="changeColor('#44FFFF')"></div>
+                            <div class="color-option" style="background: #FFFFFF;" onclick="changeColor('#FFFFFF')"></div>
+                            <div class="color-option" style="background: #000000;" onclick="changeColor('#000000')"></div>
+                        </div>
+                        
+                        <div id="shirtsTab" class="color-palette"></div>
+                        <div id="pantsTab" class="color-palette"></div>
+                        
+                        <div id="bodyPartSelector" class="body-part-selector active">
+                            <button class="body-part-btn active" onclick="selectBodyPart('head')">ГОЛОВА</button>
+                            <button class="body-part-btn" onclick="selectBodyPart('torso')">ТОРС</button>
+                            <button class="body-part-btn" onclick="selectBodyPart('legs')">НОГИ</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="games-section">
+                    <div class="game-button" onclick="loadGame('brookhaven')">
+                        <div class="game-icon">🏠</div>
+                        <div class="game-name">BROOKHAVEN</div>
+                    </div>
+                    <div class="game-button" onclick="loadGame('tower')">
+                        <div class="game-icon">⬆️</div>
+                        <div class="game-name">TOWER OF HELL</div>
+                    </div>
+                    <div class="game-button" onclick="loadGame('brainrot')">
+                        <div class="game-icon">🧠</div>
+                        <div class="game-name">STEAL A BRAINROT</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Игровой экран -->
+        <div id="gameScreen" class="screen hidden">
+            <canvas id="gameCanvas"></canvas>
+            <div class="chat-window" onclick="openChat()" id="chatWindow">
+                <div id="chatMessages"></div>
+            </div>
+            <div class="chat-input-container" id="chatInputContainer">
+                <input type="text" id="chatInput" class="chat-input" placeholder="Введите сообщение..." 
+                       onkeypress="if(event.key === 'Enter') sendChatMessage()">
+            </div>
+            <div class="exit-button" onclick="returnToLobby()">✕</div>
+        </div>
+        
+        <!-- Модальное окно ошибки -->
+        <div id="errorModal" class="modal">
+            <h2>Ошибка 404</h2>
+            <p>Файл одежды не найден</p>
+            <button class="button" onclick="closeModal()" style="margin-top: 20px;">ОК</button>
+        </div>
+    </div>
+
+    <script>
+        // Глобальные переменные
+        let currentScreen = 'startScreen';
+        let currentUser = null;
+        let currentBodyPart = 'head';
+        let currentGame = null;
+        let avatarColors = {
+            head: '#FFFFFF',
+            torso: '#00a2ff',
+            legs: '#4444FF'
+        };
+        
+        // Боты для игры
+        const botNames = ['Bot_01', 'Bot_02', 'Alex', 'Player_203', 'User_123', 'NoobMaster', 'ProGamer'];
+        const botMessages = ['Hello!', 'Go!', 'Wow!', 'Nice!', 'LOL', 'GG', 'AFK'];
+        
+        // Инициализация при загрузке
+        function init() {
+            showScreen('startScreen');
+            loadAvatar();
+        }
+        
+        // Показать определенный экран
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+            currentScreen = screenId;
+            
+            if (screenId === 'lobbyScreen') {
+                setTimeout(drawAvatar, 100);
+            } else if (screenId === 'gameScreen') {
+                setTimeout(initGame, 100);
+            }
+        }
+        
+        // Регистрация
+        function register() {
+            const username = document.getElementById('regUsername').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const confirm = document.getElementById('regConfirm').value;
+            const message = document.getElementById('registerMessage');
+            
+            if (!username || !password || !confirm) {
+                message.textContent = 'Заполните все поля!';
+                return;
+            }
+            
+            if (password !== confirm) {
+                message.textContent = 'Пароли не совпадают!';
+                return;
+            }
+            
+            if (password.length < 4) {
+                message.textContent = 'Пароль слишком короткий!';
+                return;
+            }
+            
+            // Проверяем, существует ли пользователь
+            const users = JSON.parse(localStorage.getItem('robloxLiteUsers') || '{}');
+            if (users[username]) {
+                message.textContent = 'Пользователь уже существует!';
+                return;
+            }
+            
+            // Сохраняем пользователя
+            users[username] = { password: password, avatar: avatarColors };
+            localStorage.setItem('robloxLiteUsers', JSON.stringify(users));
+            
+            message.textContent = 'Аккаунт создан! Можно войти.';
+            setTimeout(() => {
+                showScreen('loginScreen');
+                document.getElementById('registerMessage').textContent = '';
+                document.getElementById('regUsername').value = '';
+                document.getElementById('regPassword').value = '';
+                document.getElementById('regConfirm').value = '';
+            }, 1000);
+        }
+        
+        // Логин
+        function login() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const message = document.getElementById('loginMessage');
+            
+            if (!username || !password) {
+                message.textContent = 'Заполните все поля!';
+                return;
+            }
+            
+            const users = JSON.parse(localStorage.getItem('robloxLiteUsers') || '{}');
+            const user = users[username];
+            
+            if (!user || user.password !== password) {
+                message.textContent = 'Неверное имя или пароль!';
+                return;
+            }
+            
+            currentUser = username;
+            if (user.avatar) {
+                avatarColors = user.avatar;
+            }
+            
+            message.textContent = 'Вход успешен!';
+            setTimeout(() => {
+                showScreen('lobbyScreen');
+                document.getElementById('loginMessage').textContent = '';
+                document.getElementById('loginUsername').value = '';
+                document.getElementById('loginPassword').value = '';
+            }, 500);
+        }
+        
+        // Загрузка аватара из localStorage
+        function loadAvatar() {
+            if (currentUser) {
+                const users = JSON.parse(localStorage.getItem('robloxLiteUsers') || '{}');
+                if (users[currentUser] && users[currentUser].avatar) {
+                    avatarColors = users[currentUser].avatar;
+                }
+            }
+        }
+        
+        // Сохранение аватара
+        function saveAvatar() {
+            if (currentUser) {
+                const users = JSON.parse(localStorage.getItem('robloxLiteUsers') || '{}');
+                if (users[currentUser]) {
+                    users[currentUser].avatar = avatarColors;
+                    localStorage.setItem('robloxLiteUsers', JSON.stringify(users));
+                }
+            }
+        }
+        
+        // Отрисовка аватара
+        function drawAvatar() {
+            const canvas = document.getElementById('avatarCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = 300;
+            canvas.height = 400;
+            
+            // Очищаем холст
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Ноги
+            ctx.fillStyle = avatarColors.legs;
+            ctx.fillRect(135, 250, 30, 80); // Левая нога
+            ctx.fillRect(165, 250, 30, 80); // Правая нога
+            
+            // Торс
+            ctx.fillStyle = avatarColors.torso;
+            ctx.fillRect(120, 150, 90, 100);
+            
+            // Голова
+            ctx.fillStyle = avatarColors.head;
+            ctx.fillRect(140, 80, 50, 50);
+            
+            // Руки
+            ctx.fillStyle = avatarColors.torso;
+            ctx.fillRect(90, 150, 30, 80); // Левая рука
+            ctx.fillRect(210, 150, 30, 80); // Правая рука
+            
+            // Глаза
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(150, 100, 10, 10);
+            ctx.fillRect(170, 100, 10, 10);
+            
+            // Улыбка
+            ctx.beginPath();
+            ctx.arc(160, 120, 15, 0, Math.PI);
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+        
+        // Открыть вкладку
+        function openTab(tabName) {
+            // Обновляем кнопки вкладок
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Прячем все панели
+            document.querySelectorAll('.color-palette').forEach(panel => {
+                panel.classList.remove('active');
+            });
+            document.getElementById('bodyPartSelector').classList.remove('active');
+            
+            if (tabName === 'color') {
+                document.getElementById('colorTab').classList.add('active');
+                document.getElementById('bodyPartSelector').classList.add('active');
+            } else if (tabName === 'shirts' || tabName === 'pants') {
+                showErrorModal();
+            }
+        }
+        
+        // Выбор части тела
+        function selectBodyPart(part) {
+            currentBodyPart = part;
+            document.querySelectorAll('.body-part-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+        
+        // Изменить цвет
+        function changeColor(color) {
+            avatarColors[currentBodyPart] = color;
+            drawAvatar();
+            saveAvatar();
+        }
+        
+        // Показать модальное окно ошибки
+        function showErrorModal() {
+            document.getElementById('errorModal').classList.add('active');
+        }
+        
+        // Закрыть модальное окно
+        function closeModal() {
+            document.getElementById('errorModal').classList.remove('active');
+            openTab('color');
+        }
+        
+        // Загрузить игру
+        function loadGame(gameType) {
+            currentGame = gameType;
+            showScreen('gameScreen');
+        }
+        
+        // Инициализация игры
+        function initGame() {
+            const canvas = document.getElementById('gameCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            
+            // Инициализация чата
+            initChat();
+            
+            // Инициализация ботов
+            initBots();
+            
+            // Запуск игрового цикла
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // Боты
+        let bots = [];
+        function initBots() {
+            bots = [];
+            for (let i = 0; i < 8; i++) {
+                bots.push({
+                    x: Math.random() * window.innerWidth,
+                    y: Math.random() * window.innerHeight,
+                    width: 30,
+                    height: 50,
+                    color: `hsl(${Math.random() * 360}, 70%, 60%)`,
+                    name: botNames[Math.floor(Math.random() * botNames.length)],
+                    speed: Math.random() * 2 + 0.5,
+                    direction: Math.random() * Math.PI * 2,
+                    lastMessage: Date.now() - Math.random() * 5000
+                });
+            }
+        }
+        
+        // Игровой цикл
+        function gameLoop() {
+            const canvas = document.getElementById('gameCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Очищаем холст
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Рисуем фон в зависимости от игры
+            if (currentGame === 'brookhaven') {
+                ctx.fillStyle = '#8FBC8F'; // Зеленый для BROOKHAVEN
+            } else if (currentGame === 'tower') {
+                ctx.fillStyle = '#DDA0DD'; // Фиолетовый для TOWER OF HELL
+            } else {
+                ctx.fillStyle = '#FFD700'; // Золотой для BRAINROT
+            }
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Рисуем игрока
+            ctx.fillStyle = avatarColors.torso;
+            ctx.fillRect(canvas.width/2 - 15, canvas.height/2 - 25, 30, 50);
+            ctx.fillStyle = avatarColors.head;
+            ctx.fillRect(canvas.width/2 - 10, canvas.height/2 - 50, 20, 20);
+            
+            // Обновляем и рисуем ботов
+            bots.forEach(bot => {
+                // Движение бота
+                bot.x += Math.cos(bot.direction) * bot.speed;
+                bot.y += Math.sin(bot.direction) * bot.speed;
+                
+                // Отражение от границ
+                if (bot.x < 0 || bot.x > canvas.width) {
+                    bot.direction = Math.PI - bot.direction;
+                }
+                if (bot.y < 0 || bot.y > canvas.height) {
+                    bot.direction = -bot.direction;
+                }
+                
+                // Случайное изменение направления
+                if (Math.random() < 0.01) {
+                    bot.direction += (Math.random() - 0.5) * Math.PI;
+                }
+                
+                // Рисуем бота
+                ctx.fillStyle = bot.color;
+                ctx.fillRect(bot.x - bot.width/2, bot.y - bot.height/2, bot.width, bot.height);
+                
+                // Имя бота
+                ctx.fillStyle = '#000';
+                ctx.font = '12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(bot.name, bot.x, bot.y - 30);
+                
+                // Случайные сообщения от ботов
+                if (Date.now() - bot.lastMessage > 5000 + Math.random() * 10000) {
+                    const message = botMessages[Math.floor(Math.random() * botMessages.length)];
+                    addChatMessage(`${bot.name}: ${message}`);
+                    bot.lastMessage = Date.now();
+                }
+            });
+            
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // Чат
+        function initChat() {
+            addChatMessage("Система: Добро пожаловать в игру!");
+            addChatMessage("Система: Используйте чат для общения");
+        }
+        
+        function openChat() {
+            document.getElementById('chatInputContainer').classList.add('active');
+            document.getElementById('chatInput').focus();
+        }
+        
+        function addChatMessage(message) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageElement = document.createElement('div');
+            messageElement.className = 'chat-message';
+            messageElement.textContent = message;
+            
+            chatMessages.appendChild(messageElement);
+            
+            // Ограничиваем количество сообщений
+            while (chatMessages.children.length > 4) {
+                chatMessages.removeChild(chatMessages.firstChild);
+            }
+            
+            // Автоскролл
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (message) {
+                addChatMessage(`${currentUser}: ${message}`);
+                input.value = '';
+                
+                // Случайный ответ от бота
+                if (Math.random() > 0.7) {
+                    setTimeout(() => {
+                        const botName = botNames[Math.floor(Math.random() * botNames.length)];
+                        const botMessage = botMessages[Math.floor(Math.random() * botMessages.length)];
+                        addChatMessage(`${botName}: ${botMessage}`);
+                    }, 1000);
+                }
+            }
+            
+            // Закрываем чат на мобильных устройствах
+            if (window.innerWidth <= 768) {
+                closeChat();
+            }
+        }
+        
+        function closeChat() {
+            document.getElementById('chatInputContainer').classList.remove('active');
+        }
+        
+        // Вернуться в лобби
+        function returnToLobby() {
+            showScreen('lobbyScreen');
+            closeChat();
+        }
+        
+        // Обработка изменения размера окна
+        window.addEventListener('resize', function() {
+            if (currentScreen === 'gameScreen') {
+                const canvas = document.getElementById('gameCanvas');
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+        });
+        
+        // Запуск игры при загрузке
+        window.onload = init;
+    </script>
+</body>
+</html>
