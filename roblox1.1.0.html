@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Roblox Lite</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        
+        body {
+            overflow: hidden;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            touch-action: manipulation;
+        }
+        
+        #gameContainer {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+        
+        canvas {
+            display: block;
+            background: #87CEEB;
+        }
+        
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }.screen.hidden {
+            display: none;
+        }
+        
+        .title {
+            color: white;
+            font-size: 48px;
+            margin-bottom: 50px;
+            text-shadow: 3px 3px 0 #000;
+            text-align: center;
+        }
+        
+        .button {
+            width: 300px;
+            height: 70px;
+            margin: 15px;
+            background: #00a2ff;
+            border: none;
+            border-radius: 15px;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            transition: transform 0.2s;
+            border: 4px solid white;
+        }
+        
+        .button:active {
+            transform: scale(0.95);
+            background: #0088cc;
+        }
+        
+        .input-group {
+            margin: 15px;
+            width: 300px;
+        }
+        
+        .input-label {
+            color: white;
+            font-size: 18px;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 0 #000;
+        }
+        
+        .input-field {
+            width: 100%;
+            height: 50px;
+            padding: 0 15px;
+            font-size: 20px;
+            border: 3px solid white;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.9);
+        }
+        
+        .message {
+            color: #ffcc00;
+            font-size: 20px;
+            margin: 10px;
+            text-align: center;
+            text-shadow: 2px 2px 0 #000;
+            min-height: 30px;
+        }.lobby-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+        
+        .avatar-section {
+            flex: 3;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        
+        .avatar-canvas-container {
+            width: 300px;
+            height: 400px;
+            position: relative;
+        }
+        
+        .avatar-ui {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            width: 300px;
+            background: rgba(0,0,0,0.7);
+            border-radius: 15px;
+            padding: 15px;
+            border: 3px solid white;
+        }
+        
+        .tab-button {
+            width: 100%;
+            height: 60px;
+            margin: 5px 0;
+            background: #444;
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .tab-button.active {
+            background: #00a2ff;
+        }
+        
+        .color-palette {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .color-palette.active {
+            display: grid;
+        }
+        
+        .color-option {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 3px solid white;
+        }
+        
+        .body-part-selector {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .body-part-selector.active {
+            display: flex;
+        }
+        
+        .body-part-btn {
+            padding: 8px 15px;
+            background: #666;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        
+        .body-part-btn.active {
+            background: #00a2ff;
+        }
+        
+        .games-section {
+            flex: 2;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            padding: 20px;
+        }
+        
+        .game-button {
+            background: rgba(255,255,255,0.9);
+            border-radius: 15px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: 4px solid white;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+        
+        .game-button:active {
+            transform: scale(0.95);
+        }
+        
+        .game-icon {
+            width: 80px;
+            height: 80px;
+            background: #00a2ff;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 40px;
+            border-radius: 10px;
+        }
+        
+        .game-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            text-align: center;
+        }
+        
+        .chat-window {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 250px;
+            background: rgba(0,0,0,0.7);
+            border-radius: 10px;
+            padding: 10px;
+            color: white;
+            border: 2px solid white;
+            backdrop-filter: blur(5px);
+            max-height: 150px;
+            overflow: hidden;
+            z-index: 50;
+        }
+        
+        .chat-message {
+            font-size: 14px;
+            margin: 5px 0;
+            word-break: break-word;
+        }
+        
+        .chat-input-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(0,0,0,0.9);
+            padding: 10px;
+            display: none;
+            z-index: 100;
+        }
+        
+        .chat-input-container.active {
+            display: block;
+        }
+        
+        .chat-input {
+            width: 100%;
+            height: 50px;
+            padding: 10px;
+            font-size: 18px;
+            border: 2px solid white;
+            border-radius: 8px;
+            background: white;
+        }
+        
+        .exit-button {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background: #ff4444;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: 3px solid white;
+            font-size: 30px;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            z-index: 100;
+        }
+        
+        .modal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.9);
+            padding: 30px;
+            border-radius: 15px;
+            border: 3px solid white;
+            color: white;
+            text-align: center;
+            z-index: 1000;
+            min-width: 300px;
+            display: none;
+        }
+        
+        .modal.active {
+            display: block;
+        }
+        
+        .modal h2 {
+            color: #ff4444;
+            margin-bottom: 20px;
+        }
+        
+        /* Мобильное управление */
+        .mobile-controls {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            display: flex;
+            justify-content: space-between;
+            z-index: 50;
+            pointer-events: none;
+            display: none;
+        }
+        
+        .mobile-controls.active {
+            display: flex;
+        }
+        
+        .joystick-area {
+            width: 150px;
+            height: 150px;
+            position: relative;
+            pointer-events: auto;
+        }
+           .joystick-base {
+            width: 150px;
+            height: 150px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 50%;
+            position: absolute;
+            border: 3px solid rgba(255,255,255,0.5);
+        }
+        .joystick-handle {
+            width: 70px;
+            height: 70px;
+            background: rgba(255,255,255,0.8);
+            border-radius: 50%;
+            position: absolute;
+            top: 40px;
+            left: 40px;
+            border: 3px solid #00a2ff;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transition: transform 0.1s;
+        }
+        
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            pointer-events: auto;
+        }
+        
+        .action-button {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            border: 4px solid white;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: transform 0.1s;
+            pointer-events: auto;
+        }
+        
+        .action-button:active {
+            transform: scale(0.9);
+        }
+        
+        .action-button.jump {
+            background: rgba(76,217,100,0.8);
+        }
+        
+        .action-button.action {
+            background: rgba(255,149,0,0.8);
+        }
+        
+        .player-name {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            white-space: nowrap;
+            border: 2px solid white;
+            z-index: 10;
+        }
+        
+        .health-bar {
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 8px;
+            background: #333;
+            border-radius: 4px;
+            overflow: hidden;
+            border: 2px solid white;
+        }
+        
+        .health-fill {
+            height: 100%;
+            background: #4CD964;
+            width: 100%;
+            transition: width 0.3s;
+        }
+        
+        .game-ui {
+            position: absolute;
+            top: 20px;
+            right: 90px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 50;
+        }
+        
+        .ui-button {
+            width: 60px;
+            height: 60px;
+            background: rgba(0,0,0,0.7);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            border: 2px solid white;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        
+        .instructions {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            text-align: center;
+            border: 2px solid white;
+            z-index: 50;
+            display: none;
+        }
+        
+        .instructions.active {
+            display: block;
+        }
+        
+        /* Tix и магазин */
+        .tix-display {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.7);
+            color: #00ff88;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 20px;
+            font-weight: bold;
+            border: 2px solid #00ff88;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .tix-icon {
+            font-size: 24px;
+        }
+        
+        .shop-items {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .shop-items.active {
+            display: grid;
+        }
+        
+        .shop-item {
+            background: rgba(255,255,255,0.9);
+            border-radius: 10px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            border: 2px solid #00ff88;
+            transition: transform 0.2s;
+        }
+        
+        .shop-item:active {
+            transform: scale(0.95);
+        }
+        
+        .shop-item.owned {
+            border-color: #00a2ff;
+            background: rgba(0,162,255,0.1);
+        }
+        
+        .shop-item-icon {
+            width: 60px;
+            height: 60px;
+            background: #00a2ff;
+            border-radius: 10px;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+        }
+        
+        .shop-item-name {
+            font-size: 14px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 5px;
+        }
+        
+        .shop-item-price {
+            font-size: 12px;
+            color: #00ff88;
+            font-weight: bold;
+        }
+        
+        .shop-item.owned .shop-item-price {
+            color: #00a2ff;
+        }
+        
+        /* Анимации */
+        @keyframes jump {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .jumping {
+            animation: jump 0.5s ease;
+        }
+        
+        @keyframes coin {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+        
+        .coin-animation {
+            animation: coin 0.5s ease;
+        }
+        
+        /* Для мобильных устройств */
+        @media (max-width: 768px) {
+            .title {
+                font-size: 36px;
+            }
+            
+            .button {
+                width: 250px;
+                height: 60px;
+                font-size: 20px;
+            }
+            
+            .avatar-ui {
+                width: 90%;
+                position: relative;
+                right: 0;
+                top: 0;
+                margin-top: 20px;
+            }
+            
+            .avatar-section {
+                flex-direction: column;
+            }
+            
+            .joystick-area {
+                width: 130px;
+                height: 130px;
+            }
+            
+            .joystick-base {
+                width: 130px;
+                height: 130px;
+            }
+            
+            .joystick-handle {
+                width: 60px;
+                height: 60px;
+                top: 35px;
+                left: 35px;
+            }
+            
+            .action-button {
+                width: 70px;
+                height: 70px;
+                font-size: 20px;
+            }
+            
+            .game-button {
+                padding: 10px;
+            }
+            
+            .game-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 30px;
+            }
+            
+            .game-name {
+                font-size: 16px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .games-section {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <!-- Стартовый экран -->
+        <div id="startScreen" class="screen">
+            <h1 class="title">ROBLOX LITE</h1>
+            <button class="button" onclick="showScreen('loginScreen')">ВОЙТИ</button>
+            <button class="button" onclick="showScreen('registerScreen')">РЕГИСТРАЦИЯ</button>
+        </div>
+        
+        <!-- Экран логина -->
+        <div id="loginScreen" class="screen hidden">
+            <h1 class="title">ВХОД</h1>
+            <div class="input-group">
+                <div class="input-label">Имя пользователя:</div>
+                <input type="text" id="loginUsername" class="input-field" placeholder="Введите имя">
+            </div>
+            <div class="input-group">
+                <div class="input-label">Пароль:</div>
+                <input type="password" id="loginPassword" class="input-field" placeholder="Введите пароль">
+            </div>
+            <div id="loginMessage" class="message"></div>
+            <button class="button" onclick="login()">ВОЙТИ</button>
+            <button class="button" onclick="showScreen('startScreen')">НАЗАД</button>
+        </div>
+        
+        <!-- Экран регистрации -->
+        <div id="registerScreen" class="screen hidden">
+            <h1 class="title">РЕГИСТРАЦИЯ</h1>
+            <div class="input-group">
+                <div class="input-label">Имя пользователя:</div>
+                <input type="text" id="regUsername" class="input-field" placeholder="Введите имя">
+            </div>
+            <div class="input-group">
+                <div class="input-label">Пароль:</div>
+                <input type="password" id="regPassword" class="input-field" placeholder="Введите пароль">
+            </div>
+            <div class="input-group">
+                <div class="input-label">Подтвердите пароль:</div>
+                <input type="password" id="regConfirm" class="input-field" placeholder="Повторите пароль">
+            </div>
+            <div id="registerMessage" class="message"></div>
+            <button class="button" onclick="register()">СОЗДАТЬ АККАУНТ</button>
+            <button class="button" onclick="showScreen('startScreen')">НАЗАД</button>
+        </div>
+        
+        <!-- Лобби -->
+        <div id="lobbyScreen" class="screen hidden">
+            <div class="lobby-container">
+                <div class="avatar-section">
+                    <div class="avatar-canvas-container">
+                        <canvas id="avatarCanvas"></canvas>
+                    </div>
+                    <div class="avatar-ui">
+                        <div class="tix-display">
+                            <span class="tix-icon">🎫</span>
+                            <span id="tixCount">20</span>
+                        </div>
+                        
+                        <button class="tab-button active" onclick="openTab('color')">ЦВЕТ</button>
+                        <button class="tab-button" onclick="openTab('shirts')">КОФТЫ</button>
+                        <button class="tab-button" onclick="openTab('pants')">ШТАНЫ</button>
+                        
+                        <div id="colorTab" class="color-palette active">
+                            <div class="color-option" style="background: #FF4444;" onclick="changeColor('#FF4444')"></div>
+                            <div class="color-option" style="background: #44FF44;" onclick="changeColor('#44FF44')"></div>
+                            <div class="color-option" style="background: #4444FF;" onclick="changeColor('#4444FF')"></div>
+                            <div class="color-option" style="background: #FFFF44;" onclick="changeColor('#FFFF44')"></div>
+                            <div class="color-option" style="background: #FF44FF;" onclick="changeColor('#FF44FF')"></div>
+                            <div class="color-option" style="background: #44FFFF;" onclick="changeColor('#44FFFF')"></div>
+                            <div class="color-option" style="background: #FFFFFF;" onclick="changeColor('#FFFFFF')"></div>
+                            <div class="color-option" style="background: #000000;" onclick="changeColor('#000000')"></div>
+                        </div>
+                        
+                        <div id="shirtsTab" class="shop-items">
+                            <div class="shop-item" onclick="buyShirt(1)">
+                                <div class="shop-item-icon">👕</div>
+                                <div class="shop-item-name">Синяя футболка</div>
+                                <div class="shop-item-price">🎫 5</div>
+                            </div>
+                            <div class="shop-item" onclick="buyShirt(2)">
+                                <div class="shop-item-icon">🎽</div>
+                                <div class="shop-item-name">Красный топ</div>
+                                <div class="shop-item-price">🎫 5</div>
+                            </div>
+                        </div>
+                        
+                        <div id="pantsTab" class="color-palette"></div>
+                        
+                        <div id="bodyPartSelector" class="body-part-selector active">
+                            <button class="body-part-btn active" onclick="selectBodyPart('head')">ГОЛОВА</button>
+                            <button class="body-part-btn" onclick="selectBodyPart('torso')">ТОРС</button>
+                            <button class="body-part-btn" onclick="selectBodyPart('legs')">НОГИ</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="games-section">
+                    <div class="game-button" onclick="loadGame('brookhaven')">
+                        <div class="game-icon">🏠</div>
+                        <div class="game-name">BROOKHAVEN</div>
+                    </div>
+                    <div class="game-button" onclick="loadGame('tower')">
+                        <div class="game-icon">⬆️</div>
+                        <div class="game-name">TOWER OF HELL</div>
+                    </div>
+                    <div class="game-button" onclick="loadGame('brainrot')">
+                        <div class="game-icon">🧠</div>
+                        <div class="game-name">STEAL A BRAINROT</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Игровой экран -->
+        <div id="gameScreen" class="screen hidden">
+            <canvas id="gameCanvas"></canvas>
+            <div class="chat-window" onclick="openChat()" id="chatWindow">
+                <div id="chatMessages"></div>
+            </div>
+            
+            <div class="tix-display" id="gameTixDisplay">
+                <span class="tix-icon">🎫</span>
+                <span id="gameTixCount">20</span>
+            </div>
+            
+            <div class="game-ui">
+                <div class="ui-button" onclick="toggleChat()">💬</div>
+                <div class="ui-button" onclick="toggleControls()">🎮</div>
+            </div>
+            
+            <!-- Мобильное управление -->
+            <div class="mobile-controls" id="mobileControls">
+                <div class="joystick-area" id="joystickArea">
+                    <div class="joystick-base" id="joystickBase"></div>
+                    <div class="joystick-handle" id="joystickHandle"></div>
+                </div>
+                
+                <div class="action-buttons">
+                    <div class="action-button jump" id="jumpButton" ontouchstart="mobileJump()" ontouchend="mobileJumpEnd()">▲</div>
+                    <div class="action-button action" id="actionButton" ontouchstart="mobileAction()" ontouchend="mobileActionEnd()">ⓐ</div>
+                </div>
+            </div>
+            
+            <div class="instructions" id="instructions">
+                Джойстик: Движение | ▲: Прыжок | ⓐ: Действие
+            </div>
+            
+            <div class="chat-input-container" id="chatInputContainer">
+                <input type="text" id="chatInput" class="chat-input" placeholder="Введите сообщение..." 
+                       onkeypress="if(event.key === 'Enter') sendChatMessage()">
+            </div>
+            <div class="exit-button" onclick="returnToLobby()">✕</div>
+        </div>
+        
+        <!-- Модальное окно покупки -->
+        <div id="purchaseModal" class="modal">
+            <h2>Покупка</h2>
+            <p id="purchaseMessage"></p>
+            <button class="button" onclick="confirmPurchase()" style="margin-top: 20px;">КУПИТЬ</button>
+            <button class="button" onclick="cancelPurchase()" style="margin-top: 10px;">ОТМЕНА</button>
+        </div>
+    </div>
+
+    <script>
+        // Глобальные переменные
+        let currentScreen = 'startScreen';
+        let currentUser = null;
+        let currentBodyPart = 'head';
+        let currentGame = null;
+        let avatarColors = {
+            head: '#FFFFFF',
+            torso: '#00a2ff',
+            legs: '#4444FF'
+        };
+        
+        // Инвентарь и валюта
+        let playerTix = 20;
+        let ownedShirts = [];
+        let selectedShirt = null;
+        let pendingPurchase = null;
+        
+        // Игровые переменные
+        let player = {
+            x: 400,
+            y: 300,
+            width: 30,
+            height: 50,
+            velocityX: 0,
+            velocityY: 0,
+            speed: 3,
+            jumpPower: -10,
+            gravity: 0.5,
+            isJumping: false,
+            health: 100,
+            coins: 0
+        };
+        
+        // Управление джойстиком
+        let joystickActive = false;
+        let joystickX = 0;
+        let joystickY = 0;
+        let joystickStartX = 0;
+        let joystickStartY = 0;
+        
+        // Мобильное управление
+        let isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+        let mobileJumpActive = false;
+        
+        // Игровые объекты
+        let platforms = [];
+        let coins = [];
+        let enemies = [];
+        let bots = [];
+        let gameTime = 0;
+        let controlsVisible = true;
+        
+        // Боты и фразы
+        const botNames = ['Bot_01', 'Bot_02', 'Alex', 'Player_203', 'User_123', 'NoobMaster', 'ProGamer'];
+        const botMessages = ['Hello!', 'Go!', 'Wow!', 'Nice!', 'LOL', 'GG', 'AFK'];
+        
+        // Инициализация при загрузке
+        window.onload = function() {
+            init();
+        };
+        
+        function init() {
+            showScreen('startScreen');
+            setupJoystick();
+            setupKeyboardControls();
+            detectMobile();
+        }
+        
+        // Показать определенный экран
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+            currentScreen = screenId;
+            
+            if (screenId === 'lobbyScreen') {
+                updateTixDisplay();
+                updateShopItems();
+                setTimeout(drawAvatar, 100);
+            } else if (screenId === 'gameScreen') {
+                setTimeout(initGame, 100);
+            }
+        }
+        
+        // Регистрация
+        function register() {
+            const username = document.getElementById('regUsername').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const confirm = document.getElementById('regConfirm').value;
+            const message = document.getElementById('registerMessage');
+            
+            if (!username || !password || !confirm) {
+                message.textContent = 'Заполните все поля!';
+                return;
+            }
+            
+            if (password !== confirm) {
+                message.textContent = 'Пароли не совпадают!';
+                return;
+            }
+            
+            if (password.length < 4) {
+       message.textContent = 'Пароль слишком короткий!';
+                return;
+            }
+            
+            // Проверяем, существует ли пользователь
+            const users = JSON.parse(localStorage.getItem('robloxLiteUsers') || '{}');
+            if (users[username]) {
+                message.textContent = 'Пользователь уже существует!';
+                return;
+            }
+            
+            // Сохраняем пользователя
+            users[username] = { 
+                password: password, 
+                avatar: avatarColors,
+                tix: 20,
+                ownedShirts: [],
+                coins: 0
+            };
+            localStorage.setItem('robloxLiteUsers', JSON.stringify(users));
+            
+            message.textContent = 'Аккаунт создан! Можно войти.';
+            setTimeout(() => {
+                showScreen('loginScreen');
+                document.getElementById('registerMessage').textContent = '';
+                document.getElementById('regUsername').value = '';
+                document.getElementById('regPassword').value = '';
+                document.getElementById('regConfirm').value = '';
+            }, 1000);
+        }
+        
+        // Логин
+        function login() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const message = document.getElementById('loginMessage');
+            
+            if (!username || !password) {
+                message.textContent = 'Заполните все поля!';
+                return;
+            }
+            
+            const users = JSON.parse(localStorage.getItem('robloxLiteUsers') || '{}');
+            const user = users[username];
+            
+            if (!user || user.password !== password) {
+                message.textContent = 'Неверное имя или пароль!';
+                return;
+            }
+            
+            currentUser = username;
+            if (user.avatar) {
+                avatarColors = user.avatar;
+            }
+            if (user.tix !== undefined) {
+                playerTix = user.tix;
+            }
+            if (user.ownedShirts) {
+                ownedShirts = user.ownedShirts;
+            }
+            
+            message.textContent = 'Вход успешен!';
+            setTimeout(() => {
+                showScreen('lobbyScreen');
+                document.getElementById('loginMessage').textContent = '';
+                document.getElementById('loginUsername').value = '';
+                document.getElementById('loginPassword').value = '';
+            }, 500);
+        }
+        
+        // Сохранение данных пользователя
+        function saveUserData() {
+            if (currentUser) {
+                const users = JSON.parse(localStorage.getItem('robloxLiteUsers') || '{}');
+                if (users[currentUser]) {
+                    users[currentUser].avatar = avatarColors;
+                    users[currentUser].tix = playerTix;
+                    users[currentUser].ownedShirts = ownedShirts;
+                    localStorage.setItem('robloxLiteUsers', JSON.stringify(users));
+                }
+            }
+        }
+        
+        // Обновление отображения Tix
+        function updateTixDisplay() {
+            document.getElementById('tixCount').textContent = playerTix;
+            document.getElementById('gameTixCount').textContent = playerTix;
+        }
+        
+        // Обновление магазина
+        function updateShopItems() {
+            const shopItems = document.querySelectorAll('.shop-item');
+            shopItems.forEach((item, index) => {
+                const shirtId = index + 1;
+                if (ownedShirts.includes(shirtId)) {
+                    item.classList.add('owned');
+                    item.querySelector('.shop-item-price').textContent = 'КУПЛЕНО';
+                } else {
+                    item.classList.remove('owned');
+                    item.querySelector('.shop-item-price').textContent = '🎫 5';
+                }
+            });
+        }
+        
+        // Покупка футболки
+        function buyShirt(shirtId) {
+            if (ownedShirts.includes(shirtId)) {
+                // Уже куплена - выбрать
+                selectedShirt = shirtId;
+                addChatMessage(`Выбрана футболка ${shirtId}`);
+                drawAvatar();
+                return;
+            }
+            
+            if (playerTix < 5) {
+                showModal('Недостаточно Tix! Нужно 5, у вас ' + playerTix);
+                return;
+            }
+            
+            pendingPurchase = shirtId;
+            const shirtNames = ['Синяя футболка', 'Красный топ'];
+            document.getElementById('purchaseMessage').textContent = `Купить "${shirtNames[shirtId-1]}" за 5 Tix?`;
+            document.getElementById('purchaseModal').classList.add('active');
+        }
+        
+        function confirmPurchase() {
+            if (pendingPurchase && playerTix >= 5) {
+                playerTix -= 5;
+                ownedShirts.push(pendingPurchase);
+                selectedShirt = pendingPurchase;
+                
+                updateTixDisplay();
+                updateShopItems();
+                saveUserData();
+                drawAvatar();
+                
+                document.getElementById('purchaseModal').classList.remove('active');
+                showModal(`Покупка успешна! Осталось Tix: ${playerTix}`);
+                pendingPurchase = null;
+            }
+        }
+        
+        function cancelPurchase() {
+            document.getElementById('purchaseModal').classList.remove('active');
+            pendingPurchase = null;
+        }
+        
+        function showModal(message) {
+            alert(message);
+        }
+        
+        // Открыть вкладку
+        function openTab(tabName) {
+            // Обновляем кнопки вкладок
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Прячем все панели
+            document.querySelectorAll('.color-palette').forEach(panel => {
+                panel.classList.remove('active');
+            });
+            document.querySelectorAll('.shop-items').forEach(panel => {
+                panel.classList.remove('active');
+            });
+            document.getElementById('bodyPartSelector').classList.remove('active');
+            
+            if (tabName === 'color') {
+                document.getElementById('colorTab').classList.add('active');
+                document.getElementById('bodyPartSelector').classList.add('active');
+            } else if (tabName === 'shirts') {
+                document.getElementById('shirtsTab').classList.add('active');
+            } else if (tabName === 'pants') {
+                // Для штанов показываем ошибку
+                showErrorModal();
+            }
+        }
+        
+        function showErrorModal() {
+            alert('Ошибка 404: Файл одежды не найден');
+            openTab('color');
+        }
+        
+        // Выбор части тела
+        function selectBodyPart(part) {
+            currentBodyPart = part;
+            document.querySelectorAll('.body-part-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+        
+        // Изменить цвет
+        function changeColor(color) {
+            avatarColors[currentBodyPart] = color;
+            drawAvatar();
+            saveUserData();
+        }
+        
+        // Отрисовка аватара
+        function drawAvatar() {
+            const canvas = document.getElementById('avatarCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = 300;
+            canvas.height = 400;
+            
+            // Очищаем холст
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Ноги
+            ctx.fillStyle = avatarColors.legs;
+            ctx.fillRect(135, 250, 30, 80); // Левая нога
+            ctx.fillRect(165, 250, 30, 80); // Правая нога
+            
+            // Торс с футболкой
+            ctx.fillStyle = avatarColors.torso;
+            if (selectedShirt === 1) {
+                // Синяя футболка
+                ctx.fillStyle = '#4444FF';
+                ctx.fillRect(120, 150, 90, 100);
+                // Узор на футболке
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(140, 170, 50, 30);
+            } else if (selectedShirt === 2) {
+                // Красный топ
+                ctx.fillStyle = '#FF4444';
+                ctx.fillRect(120, 150, 90, 60);
+                ctx.fillRect(120, 210, 90, 40);
+            } else {
+                // Стандартный торс
+                ctx.fillStyle = avatarColors.torso;
+                ctx.fillRect(120, 150, 90, 100);
+            }
+            
+            // Голова
+            ctx.fillStyle = avatarColors.head;
+            ctx.beginPath();
+            ctx.arc(165, 105, 25, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Руки
+            ctx.fillStyle = avatarColors.torso;
+            ctx.fillRect(90, 150, 30, 80); // Левая рука
+            ctx.fillRect(210, 150, 30, 80); // Правая рука
+            
+            // Глаза
+            ctx.fillStyle = '#000000';
+            ctx.beginPath();
+            ctx.arc(155, 100, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(175, 100, 5, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Улыбка
+            ctx.beginPath();
+            ctx.arc(165, 115, 10, 0, Math.PI);
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+        
+        // Определение мобильного устройства
+        function detectMobile() {
+            if (isMobile) {
+                document.getElementById('mobileControls').classList.add('active');
+                document.getElementById('instructions').classList.add('active');
+            }
+        }
+        
+        // Настройка джойстика
+        function setupJoystick() {
+            const joystickArea = document.getElementById('joystickArea');
+            const joystickHandle = document.getElementById('joystickHandle');
+            
+            joystickArea.addEventListener('touchstart', handleJoystickStart);
+            joystickArea.addEventListener('touchmove', handleJoystickMove);
+            joystickArea.addEventListener('touchend', handleJoystickEnd);
+            
+            joystickArea.addEventListener('mousedown', handleJoystickStart);
+            document.addEventListener('mousemove', handleJoystickMove);
+            document.addEventListener('mouseup', handleJoystickEnd);
+            
+            function handleJoystickStart(e) {
+                e.preventDefault();
+                joystickActive = true;
+                const rect = joystickArea.getBoundingClientRect();
+                
+                if (e.type === 'touchstart') {
+                    joystickStartX = e.touches[0].clientX;
+                    joystickStartY = e.touches[0].clientY;
+                } else {
+                    joystickStartX = e.clientX;
+                    joystickStartY = e.clientY;
+                }
+                
+                // Визуальная обратная связь
+                joystickHandle.style.transform = 'scale(1.1)';
+            }
+            
+            function handleJoystickMove(e) {
+                if (!joystickActive) return;
+                e.preventDefault();
+                
+                let clientX, clientY;
+                if (e.type === 'touchmove') {
+                    clientX = e.touches[0].clientX;
+                    clientY = e.touches[0].clientY;
+                } else {
+                    clientX = e.clientX;
+                    clientY = e.clientY;
+                }
+                
+                const rect = joystickArea.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                
+                let deltaX = clientX - centerX;
+                let deltaY = clientY - centerY;
+                
+                const maxDistance = rect.width / 2 - 35;
+                const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+                
+                if (distance > maxDistance) {
+                    deltaX = (deltaX / distance) * maxDistance;
+                    deltaY = (deltaY / distance) * maxDistance;
+                }
+                
+                joystickHandle.style.transform = `translate(${deltaX}px, ${deltaY}px) scale(1.1)`;
+                
+                joystickX = deltaX / maxDistance;
+                joystickY = deltaY / maxDistance;
+            }
+            
+            function handleJoystickEnd(e) {
+                if (!joystickActive) return;
+                joystickActive = false;
+                
+                joystickHandle.style.transform = 'translate(0, 0) scale(1)';
+                joystickX = 0;
+                joystickY = 0;
+            }
+        }
+        
+        // Настройка управления с клавиатуры
+        function setupKeyboardControls() {
+            document.addEventListener('keydown', (e) => {
+                switch (e.key) {
+                    case 'ArrowLeft':
+                    case 'a':
+                        joystickX = -1;
+                        break;
+                    case 'ArrowRight':
+                    case 'd':
+                        joystickX = 1;
+                        break;
+                    case ' ':
+                    case 'ArrowUp':
+                    case 'w':
+                        if (!player.isJumping) {
+                            player.velocityY = player.jumpPower;
+                            player.isJumping = true;
+                        }
+                        break;
+                }
+            });
+            
+            document.addEventListener('keyup', (e) => {
+                switch (e.key) {
+                    case 'ArrowLeft':
+                    case 'a':
+                    case 'ArrowRight':
+                    case 'd':
+                        joystickX = 0;
+                        break;
+                }
+            });
+        }
+        
+        // Мобильное управление
+        function mobileJump() {
+            if (!player.isJumping) {
+                player.velocityY = player.jumpPower;
+                player.isJumping = true;
+                mobileJumpActive = true;
+                
+                // Анимация кнопки
+                const jumpBtn = document.getElementById('jumpButton');
+                jumpBtn.classList.add('jumping');
+                setTimeout(() => jumpBtn.classList.remove('jumping'), 500);
+            }
+        }
+        
+        function mobileJumpEnd() {
+            mobileJumpActive = false;
+        }
+        
+        function mobileAction() {
+            // В зависимости от игры
+            if (currentGame === 'brainrot') {
+                addChatMessage(`${currentUser}: Пытается украсть мозг!`);
+            } else {
+                addChatMessage(`${currentUser}: Выполняет действие!`);
+            }
+            
+            // Анимация кнопки
+            const actionBtn = document.getElementById('actionButton');
+            actionBtn.style.transform = 'scale(0.9)';
+            setTimeout(() => actionBtn.style.transform = 'scale(1)', 200);
+        }
+        
+        function mobileActionEnd() {
+            // Ничего не делаем при отпускании
+        }
+        
+        function toggleChat() {
+            const chatWindow = document.getElementById('chatWindow');
+            chatWindow.style.display = chatWindow.style.display === 'none' ? 'block' : 'none';
+        }
+        
+        function toggleControls() {
+            controlsVisible = !controlsVisible;
+            const controls = document.getElementById('mobileControls');
+            const instructions = document.getElementById('instructions');
+            controls.style.display = controlsVisible ? 'flex' : 'none';
+            instructions.style.display = controlsVisible ? 'block' : 'none';
+        }
+        
+        // Загрузить игру
+        function loadGame(gameType) {
+            currentGame = gameType;
+            showScreen('gameScreen');
+        }
+        
+        // Инициализация игры
+        function initGame() {
+            const canvas = document.getElementById('gameCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            
+            // Сброс позиции игрока
+            player.x = canvas.width / 2;
+            player.y = canvas.height - 150;
+            player.velocityX = 0;
+            player.velocityY = 0;
+            player.isJumping = false;
+            player.health = 100;
+            player.coins = 0;
+            
+            // Показываем мобильное управление если нужно
+            if (isMobile) {
+                document.getElementById('mobileControls').style.display = 'flex';
+                document.getElementById('instructions').style.display = 'block';
+            }
+            
+            // Инициализация игровых объектов
+            initGameObjects();
+            
+            // Инициализация чата
+            initChat();
+            
+            // Инициализация ботов
+            initBots();
+            
+            // Запуск игрового цикла
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // Инициализация игровых объектов
+        function initGameObjects() {
+            platforms = [];
+            coins = [];
+            enemies = [];
+            bots = [];
+            
+            const canvas = document.getElementById('gameCanvas');
+            
+            if (currentGame === 'brookhaven') {
+                // BROOKHAVEN - дом с комнатами
+                for (let i = 0; i < 5; i++) {
+                    platforms.push({
+                        x: 100 + i * 150,
+                        y: canvas.height - 100,
+                        width: 120,
+                        height: 20,
+                        color: '#8B4513'
+                    });
+                }
+                
+                // Монетки
+                for (let i = 0; i < 10; i++) {
+                    coins.push({
+                        x: Math.random() * (canvas.width - 30),
+                        y: Math.random() * (canvas.height - 200),
+                        radius: 10,
+                        color: '#FFD700',
+                        collected: false
+                    });
+                }
+                
+            } else if (currentGame === 'tower') {
+                // TOWER OF HELL - платформы вверх
+                for (let i = 0; i < 10; i++) {
+                    platforms.push({
+                        x: 100 + Math.random() * (canvas.width - 200),
+                        y: canvas.height - 200 - i * 80,
+                        width: 80,
+                        height: 15,
+                        color: i % 2 === 0 ? '#FF4444' : '#4444FF'
+                    });
+                }
+                
+            } else if (currentGame === 'brainrot') {
+                // STEAL A BRAINROT - мозги и враги
+                for (let i = 0; i < 3; i++) {
+                    coins.push({
+                        x: Math.random() * (canvas.width - 30),
+                        y: Math.random() * (canvas.height - 200),
+                        radius: 15,
+                        color: '#FF69B4',
+                        collected: false,
+                        type: 'brain'
+                    });
+                }
+            }
+            
+            // Базовая платформа
+            platforms.push({
+                x: 0,
+                y: canvas.height - 50,
+                width: canvas.width,
+                height: 50,
+                color: '#228B22'
+            });
+        }
+        
+        // Инициализация ботов
+        function initBots() {
+            const canvas = document.getElementById('gameCanvas');
+            
+            for (let i = 0; i < 5; i++) {
+                bots.push({
+                    x: Math.random() * (canvas.width - 30),
+                    y: canvas.height - 100,
+                    width: 30,
+                    height: 50,
+                    color: `hsl(${Math.random() * 360}, 70%, 60%)`,
+                    name: botNames[Math.floor(Math.random() * botNames.length)],
+                    speed: Math.random() * 2 + 0.5,
+                    direction: Math.random() * Math.PI * 2,
+                    lastMessage: Date.now() - Math.random() * 5000
+                });
+            }
+        }
+        
+        // Игровой цикл
+        function gameLoop() {
+            const canvas = document.getElementById('gameCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Очищаем холст
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Рисуем фон
+            drawBackground(ctx);
+            
+            // Обновление физики
+            updatePhysics();
+            
+            // Обновление ботов
+            updateBots();
+            
+            // Рисуем игровые объекты
+            drawGameObjects(ctx);
+            
+            // Рисуем игрока
+            drawPlayer(ctx);
+            
+            // Рисуем ботов
+            drawBots(ctx);
+            
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // Рисование фона
+        function drawBackground(ctx) {
+            const canvas = ctx.canvas;
+            
+            if (currentGame === 'brookhaven') {
+                ctx.fillStyle = '#87CEEB';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // Солнце
+                ctx.fillStyle = '#FFD700';
+                ctx.beginPath();
+                ctx.arc(canvas.width - 100, 100, 50, 0, Math.PI * 2);
+                ctx.fill();
+                
+            } else if (currentGame === 'tower') {
+                ctx.fillStyle = '#1a1a2e';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+            } else {
+                // BRAINROT
+                ctx.fillStyle = '#FFD700';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+        
+        // Обновление физики
+        function updatePhysics() {
+            // Управление джойстиком
+            if (joystickActive) {
+                player.velocityX = joystickX * player.speed;
+            } else {
+                player.velocityX *= 0.9;
+            }
+            
+            // Гравитация
+            player.velocityY += player.gravity;
+            
+            // Новая позиция
+            let newX = player.x + player.velocityX;
+            let newY = player.y + player.velocityY;
+            
+            // Проверка коллизий с платформами
+            let onGround = false;
+            for (const platform of platforms) {
+                // Горизонтальная коллизия
+                if (newX < platform.x + platform.width &&
+                    newX + player.width > platform.x &&
+                    player.y < platform.y + platform.height &&
+                    player.y + player.height > platform.y) {
+                    
+                    if (player.velocityX > 0) {
+                        newX = platform.x - player.width;
+                    } else if (player.velocityX < 0) {
+                        newX = platform.x + platform.width;
+                    }
+                    player.velocityX = 0;
+                }
+                
+                // Вертикальная коллизия
+                if (player.x < platform.x + platform.width &&
+                    player.x + player.width > platform.x &&
+                    newY < platform.y + platform.height &&
+                    newY + player.height > platform.y) {
+                    
+                    if (player.velocityY > 0) {
+                        newY = platform.y - player.height;
+                        onGround = true;
+                        player.isJumping = false;
+                    } else if (player.velocityY < 0) {
+                        newY = platform.y + platform.height;
+                    }
+                    player.velocityY = 0;
+                }
+            }
+            
+            // Проверка границ экрана
+            const canvas = document.getElementById('gameCanvas');
+            if (newX < 0) newX = 0;
+            if (newX + player.width > canvas.width) newX = canvas.width - player.width;
+            if (newY < 0) {
+                newY = 0;
+                player.velocityY = 0;
+            }
+            if (newY + player.height > canvas.height) {
+                newY = canvas.height - player.height;
+                onGround = true;
+                player.isJumping = false;
+            }
+            
+            // Обновление позиции
+            player.x = newX;
+            player.y = newY;
+            player.isJumping = !onGround;
+            
+            // Проверка сбора монет
+            for (const coin of coins) {
+                if (!coin.collected) {
+                    const dx = player.x + player.width/2 - coin.x;
+                    const dy = player.y + player.height/2 - coin.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < player.width/2 + coin.radius) {
+                        coin.collected = true;
+                        player.coins++;
+                        
+                        if (coin.type === 'brain') {
+                            addChatMessage(`${currentUser} украл мозг!`);
+                            playerTix += 2; // Награда за мозг
+                            updateTixDisplay();
+                            saveUserData();
+                        } else {
+                            addChatMessage(`${currentUser} собрал монету!`);
+                        }
+                    }
+                }
+            }
+        }
+        
+        // Обновление ботов
+        function updateBots() {
+            const canvas = document.getElementById('gameCanvas');
+            
+            for (const bot of bots) {
+                // Движение
+                bot.x += Math.cos(bot.direction) * bot.speed;
+                bot.y += Math.sin(bot.direction) * bot.speed;
+                
+                // Отражение от границ
+                if (bot.x < 0 || bot.x > canvas.width) {
+                    bot.direction = Math.PI - bot.direction;
+                }
+                if (bot.y < 0 || bot.y > canvas.height) {
+                    bot.direction = -bot.direction;
+                }
+                
+                // Случайное изменение направления
+                if (Math.random() < 0.01) {
+                    bot.direction += (Math.random() - 0.5) * Math.PI;
+                }
+                
+                // Гравитация
+                if (bot.y < canvas.height - 100) {
+                    bot.y += 0.5;
+                }
+                
+                // Случайные сообщения
+                if (Date.now() - bot.lastMessage > 5000 + Math.random() * 10000) {
+                    const message = botMessages[Math.floor(Math.random() * botMessages.length)];
+                    addChatMessage(`${bot.name}: ${message}`);
+                    bot.lastMessage = Date.now();
+                }
+            }
+        }
+        
+        // Рисование игровых объектов
+        function drawGameObjects(ctx) {
+            // Платформы
+            for (const platform of platforms) {
+                ctx.fillStyle = platform.color;
+                ctx.fillRect(platform.x, platform.y, platform.width, platform.height);
+            }
+            
+            // Монетки
+            for (const coin of coins) {
+                if (!coin.collected) {
+                    ctx.fillStyle = coin.color;
+                    ctx.beginPath();
+                    ctx.arc(coin.x, coin.y, coin.radius, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    if (coin.type === 'brain') {
+                        // Рисуем мозг
+                        ctx.fillStyle = '#FF69B4';
+                        ctx.beginPath();
+                        for (let i = 0; i < Math.PI * 2; i += 0.1) {
+                            const r = coin.radius + Math.sin(i * 3) * 3;
+                            const x = coin.x + Math.cos(i) * r;
+                            const y = coin.y + Math.sin(i) * r;
+                            if (i === 0) ctx.moveTo(x, y);
+                            else ctx.lineTo(x, y);
+                        }
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                }
+            }
+        }
+        
+        // Рисование игрока
+        function drawPlayer(ctx) {
+            // Тело с футболкой
+            if (selectedShirt === 1) {
+                ctx.fillStyle = '#4444FF';
+            } else if (selectedShirt === 2) {
+                ctx.fillStyle = '#FF4444';
+            } else {
+                ctx.fillStyle = avatarColors.torso;
+            }
+            ctx.fillRect(player.x, player.y, player.width, player.height);
+            
+            // Голова
+            ctx.fillStyle = avatarColors.head;
+            ctx.beginPath();
+            ctx.arc(player.x + player.width/2, player.y - 15, 15, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Ноги
+            ctx.fillStyle = avatarColors.legs;
+            ctx.fillRect(player.x, player.y + player.height, 10, 20);
+            ctx.fillRect(player.x + player.width - 10, player.y + player.height, 10, 20);
+            
+            // Глаза
+            ctx.fillStyle = '#000000';
+            ctx.beginPath();
+            ctx.arc(player.x + player.width/2 - 5, player.y - 15, 3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(player.x + player.width/2 + 5, player.y - 15, 3, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Улыбка
+            ctx.beginPath();
+            ctx.arc(player.x + player.width/2, player.y - 10, 8, 0, Math.PI);
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // Имя игрока
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = 'bold 14px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(currentUser, player.x + player.width/2, player.y - 35);
+        }
+        
+        // Рисование ботов
+        function drawBots(ctx) {
+            for (const bot of bots) {
+                // Тело
+                ctx.fillStyle = bot.color;
+                ctx.fillRect(bot.x, bot.y, bot.width, bot.height);
+                
+                // Голова
+                ctx.fillStyle = bot.color;
+                ctx.beginPath();
+                ctx.arc(bot.x + bot.width/2, bot.y - 15, 15, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Ноги
+                ctx.fillStyle = bot.color;
+                ctx.fillRect(bot.x, bot.y + bot.height, 10, 20);
+                ctx.fillRect(bot.x + bot.width - 10, bot.y + bot.height, 10, 20);
+                
+                // Имя бота
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = 'bold 12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(bot.name, bot.x + bot.width/2, bot.y - 35);
+            }
+        }
+        
+        // Чат
+        function initChat() {
+            addChatMessage("Система: Добро пожаловать в игру!");
+            addChatMessage("Система: Используйте чат для общения");
+        }
+        
+        function openChat() {
+            document.getElementById('chatInputContainer').classList.add('active');
+            document.getElementById('chatInput').focus();
+        }
+        
+        function addChatMessage(message) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageElement = document.createElement('div');
+            messageElement.className = 'chat-message';
+            messageElement.textContent = message;
+            
+            chatMessages.appendChild(messageElement);
+            
+            // Ограничиваем количество сообщений
+            while (chatMessages.children.length > 4) {
+                chatMessages.removeChild(chatMessages.firstChild);
+            }
+            
+            // Автоскролл
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (message) {
+                addChatMessage(`${currentUser}: ${message}`);
+                input.value = '';
+                
+                // Случайный ответ от бота
+                if (Math.random() > 0.7) {
+                    setTimeout(() => {
+                        const bot = bots[Math.floor(Math.random() * bots.length)];
+                        const botMessage = botMessages[Math.floor(Math.random() * botMessages.length)];
+                        addChatMessage(`${bot.name}: ${botMessage}`);
+                    }, 1000);
+                }
+            }
+            
+            // Закрываем чат на мобильных устройствах
+            if (window.innerWidth <= 768) {
+                closeChat();
+            }
+        }
+        
+        function closeChat() {
+            document.getElementById('chatInputContainer').classList.remove('active');
+        }
+        
+        // Вернуться в лобби
+        function returnToLobby() {
+            // Сохраняем данные
+            saveUserData();
+            
+            showScreen('lobbyScreen');
+            closeChat();
+        }
+        
+        // Обработка изменения размера окна
+        window.addEventListener('resize', function() {
+            if (currentScreen === 'gameScreen') {
+                const canvas = document.getElementById('gameCanvas');
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                initGameObjects();
+            }
+        });
+    </script>
+</body>
+</html>
